@@ -1,12 +1,7 @@
-import { Hono } from "hono";
+import { createApp } from "./app";
 import { db } from "./db";
 
-const app = new Hono();
-
-app.get("/api/health", (context) => {
-  const database = db.query("SELECT 1 AS ok").get();
-  return context.json({ status: "ok", database });
-});
+const app = createApp(db);
 
 export default {
   port: Number(process.env.PORT ?? 3000),

@@ -1,0 +1,51 @@
+name: issue-resolver
+description: Issueから計画・実装・レビュー・QAまでを自動化するワークフローです。
+max_steps: 20
+initial_step: plan
+
+personas:
+  planner: ../facets/personas/planner.md
+  coder: ../facets/personas/coder.md
+  reviewer: ../facets/personas/reviewer.md
+# policies:
+#   coding: ../facets/policies/coding.md
+#   review: ../facets/policies/review.md
+# knowledge:
+#   architecture: ../facets/knowledge/architecture.md
+# instructions:
+#   plan: ../facets/instructions/plan.md
+#   implement: ../facets/instructions/implement.md
+# report_formats:
+#   plan: ../facets/output-contracts/plan.md
+
+steps:
+  - name: plan
+    persona: planner
+    edit: false
+    instruction: |
+      あなたはgh issueを読み込んでタスクの計画を立てて。
+    rules:
+    - condition: Planning COMPLETE
+      next: implement
+    
+
+  - name: implement
+    persona: coder
+    edit: true
+    instruction: |
+      あなたはplannerの計画に沿ってコードの設計・実装を行います。reviewerから指摘を受けた場合は指摘箇所を修正して
+    rules:
+    - condition: Implementation COMPLETE
+      next: review
+    
+  
+  - name: review
+    persona: reviewer
+    edit: false
+    instruction: |
+      あなたはcoderのコードをレビューして、改善点や問題点を指摘します。
+    rules:
+    - condition: Review COMPLETE
+      next: COMPLETE
+    - condition: Needs fix
+      next: implement
